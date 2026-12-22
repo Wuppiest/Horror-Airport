@@ -46,6 +46,9 @@ button{font-family:inherit;cursor:pointer}
 #stamina i{display:block;height:100%;background:#c8c0a0;width:100%}
 #pauseBtn{position:absolute;right:12px;top:10px;pointer-events:auto;font-size:26px;background:var(--bg);border:1px solid #555;color:#ddd;width:44px;height:40px}
 #carHud{position:absolute;right:20px;bottom:20px;font-size:28px;text-align:right}
+#fuelHud{position:absolute;right:20px;bottom:110px;font-size:26px;line-height:1.15;text-align:right;background:#0c120c;border:2px solid #3a4a38;color:#9fe08a;padding:8px 14px;min-width:150px}
+#fuelHud b{font-size:34px;color:#c8ffb0}
+#fuelHud small{color:#7aa070;font-size:22px}
 #subtitle{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font-size:24px;background:rgba(0,0,0,.6);padding:3px 12px;max-width:80vw;text-align:center}
 /* ---------- dialog ---------- */
 #dialog{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(880px,92vw);z-index:30;background:rgba(6,6,8,.9);border:2px solid #4a4538;box-shadow:0 0 0 4px #000,0 8px 30px #000;padding:14px 20px 18px;font-size:26px;min-height:120px;pointer-events:auto}
@@ -192,6 +195,7 @@ input[type=range]{width:220px;accent-color:#c2362f}
   <div id="hotbar"></div>
   <div id="stamina"><i></i></div>
   <div id="carHud" class="hide"></div>
+  <div id="fuelHud" class="hide"></div>
   <div id="subtitle" class="hide"></div>
   <button id="pauseBtn">☰</button>
 </div>
@@ -297,7 +301,7 @@ const L = {
     pBat: 'Baseballschläger nehmen', pBroom: 'Besen nehmen', pBags: 'Müllsäcke nehmen', pGiveItem: 'Übergeben', pKnock: 'Klopfen', pPutBack: 'Zurücklegen',
     pCessna: 'Cessna ansehen', pShopClosed: 'Geschlossen (07–20 Uhr)', pTalk: 'Ansprechen',
     // items
-    it: { tp: 'Klopapier', drinks: 'Getränke', snacks: 'Snacks', sheets: 'Bettwäsche', soap: 'Seife', bags: 'Müllsäcke', crate: 'Kiste', key: 'Zimmerschlüssel', fullbag: 'Voller Müllsack', bag: 'Müllsack' },
+    it: { tp: 'Klopapier', drinks: 'Getränke', snacks: 'Snacks', sheets: 'Bettwäsche', soap: 'Seife', bags: 'Müllsäcke', crate: 'Kiste', key: 'Zimmerschlüssel', fullbag: 'Voller Müllsack', bag: 'Müllsack', nozzle: 'Zapfpistole' },
     // HUD / notes
     handsFull: 'Hände voll.', noBags: 'Keine Müllsäcke mehr im Lager!', bagFull: 'Müllsack ist voll – ab zum Container!', stored: 'Eingelagert', notHere: 'Gehört nicht hierhin.',
     cleaned: 'Sauber.', bedMade: 'Bett frisch bezogen.', needSheets: 'Du brauchst frische Bettwäsche (Lagerregal).', fridgeFull: 'Kühlschrank ist voll.',
@@ -333,7 +337,7 @@ const L = {
     rc: { great: ['Super Gastgeber!', 'Sauber, ruhig, perfekt.', 'Komme wieder!'], ok: ['Ganz okay.', 'Für den Preis in Ordnung.'], bad: ['Dreckig!', 'Nie wieder.', 'Unfreundlich und chaotisch.'],
       bed: 'Bett nicht bezogen.', dirt: 'Zimmer schmutzig.', tp: 'Kein Klopapier!', soap: 'Keine Seife.', fridge: 'Kühlschrank leer.', change: 'Falsches Wechselgeld.', wait: 'Ewig gewartet.', service: 'Zimmerservice kam nie.', blood: 'Da war… Blut?!', scare: 'Nachts seltsame Geräusche.' },
     // PC apps
-    app: { skyrest: 'SkyRest', shop: 'Waldmarkt Direkt', build: 'AeroBuild', bank: 'Lori-Fonds', notes: 'Papas Notizen', trash: 'Papierkorb' },
+    app: { skyrest: 'SkyRest', shop: 'Waldmarkt Direkt', build: 'AeroBuild', bank: 'Lori-Fonds', notes: 'Papas Notizen', fuel: 'AeroTank', trash: 'Papierkorb' },
     requests: 'Anfragen', today: 'Heute', current: 'Aktuell', room: 'Zimmer', reviews: 'Bewertungen', accept: 'Annehmen', decline: 'Ablehnen', noReq: 'Keine Anfragen. Morgen früh kommen neue.',
     roomBusy: 'Zimmer ist belegt.', accepted: 'Buchung angenommen', status: 'Zimmerstatus', ready: 'BEREIT', notReady: 'NICHT BEREIT', occupied: 'BELEGT', guest: 'Gast',
     order: 'Bestellen', cart: 'Warenkorb', empty: 'leer', pickupInfo: 'Abholung im Waldmarkt (Ort, Straße Richtung Süden). Geöffnet 07–20 Uhr.', pending: 'Abholbereit',
@@ -366,7 +370,7 @@ const L = {
     pCrate: 'Take crate', pStore: 'Store', pDump: 'Throw away trash bag', pPart: 'Put in trash bag', pTake: 'Take', pPickup: 'Collect order',
     pBat: 'Take baseball bat', pBroom: 'Take broom', pBags: 'Take trash bags', pGiveItem: 'Hand over', pKnock: 'Knock', pPutBack: 'Put back',
     pCessna: 'Look at the Cessna', pShopClosed: 'Closed (7am–8pm)', pTalk: 'Talk',
-    it: { tp: 'Toilet paper', drinks: 'Drinks', snacks: 'Snacks', sheets: 'Bed sheets', soap: 'Soap', bags: 'Trash bags', crate: 'Crate', key: 'Room key', fullbag: 'Full trash bag', bag: 'Trash bag' },
+    it: { tp: 'Toilet paper', drinks: 'Drinks', snacks: 'Snacks', sheets: 'Bed sheets', soap: 'Soap', bags: 'Trash bags', crate: 'Crate', key: 'Room key', fullbag: 'Full trash bag', bag: 'Trash bag', nozzle: 'Fuel nozzle' },
     handsFull: 'Hands full.', noBags: 'No trash bags left in storage!', bagFull: 'Bag is full – take it to the dumpster!', stored: 'Stored', notHere: 'Doesn\'t go here.',
     cleaned: 'Clean.', bedMade: 'Fresh sheets on.', needSheets: 'You need fresh bed sheets (storage shelf).', fridgeFull: 'Fridge is full.',
     tpFull: 'Holder is full.', soapFull: 'Soap is full.', cantSleep: 'Too early to sleep (from 9pm).', cantSleepFear: 'You can\'t sleep… something is wrong.',
@@ -396,7 +400,7 @@ const L = {
     takeKeyNow: 'Now take the key from the board and hand it over.',
     rc: { great: ['Great host!', 'Clean, quiet, perfect.', 'Will come back!'], ok: ['Alright.', 'Fine for the price.'], bad: ['Filthy!', 'Never again.', 'Rude and chaotic.'],
       bed: 'Bed not made.', dirt: 'Dirty room.', tp: 'No toilet paper!', soap: 'No soap.', fridge: 'Empty fridge.', change: 'Wrong change.', wait: 'Waited forever.', service: 'Room service never came.', blood: 'Was that… blood?!', scare: 'Strange noises at night.' },
-    app: { skyrest: 'SkyRest', shop: 'Waldmarkt Direct', build: 'AeroBuild', bank: 'Lori Fund', notes: 'Dad\'s Notes', trash: 'Recycle Bin' },
+    app: { skyrest: 'SkyRest', shop: 'Waldmarkt Direct', build: 'AeroBuild', bank: 'Lori Fund', notes: 'Dad\'s Notes', fuel: 'AeroTank', trash: 'Recycle Bin' },
     requests: 'Requests', today: 'Today', current: 'Current', room: 'Room', reviews: 'Reviews', accept: 'Accept', decline: 'Decline', noReq: 'No requests. New ones arrive in the morning.',
     roomBusy: 'Room is occupied.', accepted: 'Booking accepted', status: 'Room status', ready: 'READY', notReady: 'NOT READY', occupied: 'OCCUPIED', guest: 'Guest',
     order: 'Order', cart: 'Cart', empty: 'empty', pickupInfo: 'Pick-up at Waldmarkt (town, road south). Open 7am–8pm.', pending: 'Ready for pick-up',
@@ -1642,7 +1646,7 @@ function buildOutdoors() {
   // fuel station (inactive, for later)
   const ft = G(14, 0, -10.5, g); M(cyl(1.1, 1.1, 4.2, 12), mat('#c8c0a8', { map: TX.paintMetal }), 0, 1.6, 0, ft, 0, 0, Math.PI / 2); for (const s of [-1, 1]) M(box(0.3, 0.6, 1.6), MAT.dark, s * 1.4, 0.3, 0, ft);
   const avg = textTex(['AVGAS 100LL'], { w: 256, h: 48, bg: '#c8c0a8', fg: '#a02020', font: 'bold 30px Arial' }); M(new THREE.PlaneGeometry(2.2, 0.42), mat(0xffffff, { map: avg }), 0, 1.7, 1.12, ft);
-  M(rbox(0.6, 1.4, 0.45, 0.04), mat('#a02a20', { map: TX.paintMetal }), 3.0, 0.7, 0, ft); addCol(11.3, -11.8, 17.4, -9.2);
+  M(cyl(0.04, 0.04, 3.4, 6), MAT.dark, 3.6, 0.08, -2.6, ft, Math.PI / 2, 0, 0); M(cyl(0.04, 0.04, 1.7, 6), MAT.dark, 2.8, 0.08, -0.9, ft, 0, 0, Math.PI / 2); M(cyl(0.18, 0.18, 0.12, 10), mat('#a02a20', { flat: true }), 0.6, 2.75, 0, ft); addCol(11.7, -11.8, 16.3, -9.2);
   // windsock
   const ws = G(22, 0, -46, scene); M(cyl(0.06, 0.08, 6, 6), mat('#d8d0c0'), 0, 3, 0, ws); DYN.sock = G(0, 5.8, 0, ws);
   for (let i = 0; i < 5; i++) { const seg = M(cyl(0.38 - i * 0.05, 0.33 - i * 0.05, 0.55, 8, 1), mat(i % 2 ? '#e8e4d8' : '#e06020', { side: THREE.DoubleSide }), 0, 0, 0.3 + i * 0.55, DYN.sock, Math.PI / 2); seg.userData.keep = true; }
@@ -2525,6 +2529,7 @@ function dropHeld() {
   if (['tp', 'drinks', 'snacks', 'sheets', 'soap'].includes(HELD.kind)) { S.stock[HELD.kind] += HELD.n; notify(t('it.' + HELD.kind) + ' → ' + t('pShelf')); }
   else if (HELD.kind === 'crate' || HELD.kind === 'fullbag') { spawnDropped(HELD.kind, HELD.data); }
   else if (HELD.kind === 'key') { DYN.keys[0].visible = true; G_.keyNeeded = true; }
+  else if (HELD.kind === 'nozzle') { stowNozzle(); return; }
   AU.rustle(); setHeld(null);
 }
 const DROPPED = [];
@@ -2591,7 +2596,8 @@ function buildVM() {
   const key = G(0, 0, 0); const kk = fKey(0, key); kk.scale.setScalar(2.6); kk.position.set(-0.06, 0.24, 0); kk.rotation.y = -Math.PI / 2.6; key.rotation.z = 0.5;
   const fullbag = G(0, 0, 0); M(jitter(new THREE.IcosahedronGeometry(0.3, 1), 0.1, Math.random), mat('#141414', { flat: true }), 0, -0.25, 0, fullbag, 0, 0, 0, [1, 1.3, 1]); fullbag.position.set(-0.1, -0.1, -0.1);
   const torch = G(0, 0, 0); M(cyl(0.025, 0.03, 0.2, 7), MAT.dark, 0, 0, 0, torch, Math.PI / 2);
-  VM.items = { bat, broom, bag, crate, tp, drinks, snacks, sheets, soap, key, fullbag };
+  const nozzle = G(0, 0, 0); const nz = fNozzle(nozzle); nz.scale.setScalar(1.25); nz.rotation.set(0.15, Math.PI + 0.12, 0); nz.position.set(-0.06, 0.08, 0.05);
+  VM.items = { nozzle, bat, broom, bag, crate, tp, drinks, snacks, sheets, soap, key, fullbag };
   for (const k in VM.items) { VM.root.add(VM.items[k]); L3(VM.items[k]); VM.items[k].visible = false; }
   // flashlight
   FLASH = new THREE.SpotLight(0xfff4e0, 0, 28, 0.5, 0.55, 1.4); FLASH.position.set(0.2, -0.2, 0); camera.add(FLASH); camera.add(FLASH.target); FLASH.target.position.set(0, -0.1, -5);
@@ -2829,8 +2835,9 @@ function spawnNPC(g, pos, yaw = 0) {
   hb.userData.inter = I(() => npcLabel(n), () => npcAct(n));
   NPCS.push(n); return n;
 }
-function removeNPC(n) { scene.remove(n.h.root); scene.remove(n.h.shadow); DYNHIT.splice(DYNHIT.indexOf(n.hb), 1); NPCS.splice(NPCS.indexOf(n), 1); }
+function removeNPC(n) { if (!NPCS.includes(n)) return; scene.remove(n.h.root); scene.remove(n.h.shadow); DYNHIT.splice(DYNHIT.indexOf(n.hb), 1); NPCS.splice(NPCS.indexOf(n), 1); }
 function npcLabel(n) {
+  if (n.fuel) return fuelPilotLabel();
   if (n.state === 'counter' && !n.g.checkedIn) return t('pServe');
   if (n.state === 'awaitKey') return HELD.kind === 'key' ? t('pGiveKey') : t('pTalk');
   if (n.g.service && HELD.kind === n.g.service.item) return t('pGiveItem');
@@ -2838,6 +2845,7 @@ function npcLabel(n) {
   return null;
 }
 function npcAct(n) {
+  if (n.fuel) { fuelPilotAct(n); return; }
   if (n.state === 'counter' && !n.g.checkedIn) { openDesk(n); return; }
   if (n.state === 'awaitKey') { if (HELD.kind === 'key') giveKey(n); else say(n, T2('Den Schlüssel, bitte.', 'The key, please.')); return; }
   if (n.g.service && HELD.kind === n.g.service.item) { deliverService(n); return; }
@@ -2888,12 +2896,13 @@ function syncPlane(p, dt) {
 }
 function updatePlanes(dt) {
   for (const p of PLANES.slice()) {
+    if (p.state === 'hold') { p.rpm = 0.35; if (!planeMoving(p)) p.state = 'turn'; syncPlane(p, dt); planeSound(p, dt); continue; }
     if (p.state === 'parked') { syncPlane(p, dt); continue; }
-    if (p.state === 'turn') { p.yaw += dt * 0.55; p.rpm = 0.45; if (p.yaw >= Math.PI) { p.yaw = Math.PI; p.state = null; p.path = TO_PATH.map(a => ({ x: a[0], y: a[1], z: a[2], v: a[3] })); p.i = 0; p.v = 2; } syncPlane(p, dt); planeSound(p, dt); continue; }
+    if (p.state === 'turn') { p.yaw += dt * 0.55; p.rpm = 0.45; if (p.yaw >= Math.PI) { p.yaw = Math.PI; p.state = null; p.path = (p.out || TO_PATH).map(a => ({ x: a[0], y: a[1], z: a[2], v: a[3] })); p.i = 0; p.v = 2; } syncPlane(p, dt); planeSound(p, dt); continue; }
     if (p.wait > 0) { p.wait -= dt; p.rpm = damp(p.rpm, 0.75, 2, dt); syncPlane(p, dt); planeSound(p, dt); continue; }
     const a = p.path[p.i], b = p.path[p.i + 1];
     if (!b) { // end of path
-      if (p.mode === 'land') { p.state = 'parked'; p.v = 0; if (p.onPark) p.onPark(p); }
+      if (p.mode === 'land') { p.state = 'parked'; p.v = 0; const f = p.onPark; p.onPark = null; if (f) f(p); }
       else { scene.remove(p.m.root); if (p.engine) p.engine.stop(); PLANES.splice(PLANES.indexOf(p), 1); }
       continue;
     }
@@ -2903,15 +2912,15 @@ function updatePlanes(dt) {
     const step = Math.min(dist, p.v * dt); p.pos.x += Math.sin(p.yaw) * step; p.pos.z += Math.cos(p.yaw) * step;
     const segL = Math.hypot(b.x - a.x, b.z - a.z) || 1; const k = clamp(1 - dist / segL, 0, 1); p.pos.y = lerp(a.y, b.y, k);
     const climb = (b.y - a.y) / segL; p.m.pitch.rotation.x = damp(p.m.pitch.rotation.x, p.pos.y > 0.5 ? -climb * 1.2 + (p.mode === 'land' && p.pos.y < 6 ? -0.08 : 0) : 0, 3, dt);
-    if (p.mode === 'takeoff' && p.i === 3 && dist < 1.5) p.wait = 3.5; // run-up
+    if (p.mode === 'takeoff' && p.i === 3 + (p.io || 0) && dist < 1.5) p.wait = 3.5; // run-up
     if (dist < (p.pos.y > 2 ? 8 : 1.2)) p.i++;
-    p.rpm = p.mode === 'land' ? (p.pos.y > 1 ? 0.7 : p.v > 8 ? 0.35 : 0.3) : (p.i >= 4 ? 1 : 0.4);
+    p.rpm = p.mode === 'land' ? (p.pos.y > 1 ? 0.7 : p.v > 8 ? 0.35 : 0.3) : (p.i >= 4 + (p.io || 0) ? 1 : 0.4);
     if (p.mode === 'land' && p.i === 4 && !p.touched) { p.touched = true; AU.noiseHit({ dur: 0.5, f: 400, q: 1, gain: 0.3 * AU.spat(p.pos, 40).g, wet: 0.3 }); }
     syncPlane(p, dt); planeSound(p, dt);
   }
 }
 function planeSound(p, dt) { if (!p.engine) return; const sp = AU.spat(p.pos, 70); p.engine.set(p.rpm, (0.06 + p.rpm * 0.18) * sp.g * 3, sp.pan); }
-function departPlane(p) { p.state = 'turn'; p.mode = 'takeoff'; if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); }
+function departPlane(p) { p.state = 'hold'; p.mode = 'takeoff'; if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); }
 function flyover() { // ambient plane passing high above
   const g = { plane: { c: '#ddd', s: '#555', reg: 'D-EXYZ', low: chance(0.5) } };
   const m = makePlane({ color: '#ddd', stripe: pick(['#555', '#8a2a22', '#2a4a8a']), reg: '' }); scene.add(m.root);
@@ -2920,7 +2929,7 @@ function flyover() { // ambient plane passing high above
 }
 
 /* ---------------------------------------------------------------- guest lifecycle */
-function arrivalDue() { return S.booking && !S.booking.spawned && S.time >= S.booking.arrival - 55; }
+function arrivalDue() { return S.booking && !S.booking.spawned && S.time >= S.booking.arrival - 55 && !planeMoving(); }
 function startArrival() {
   const g = S.booking.g; S.booking.spawned = true; notify(t('planeIncoming'));
   const p = spawnPlane(g, 'land'); G_.arrPlane = p;
@@ -2943,7 +2952,7 @@ function doCheckin(n) {
 }
 function cashGiven(due) { const opts = [10, 20, 50, 100, 200, 500].map(s => Math.ceil(due / s) * s).filter(v => v >= due); const v = pick(opts.slice(1, 4).concat(opts[0])); return v === due && chance(0.6) ? Math.ceil((due + 1) / 50) * 50 : v; }
 function paymentDone(ok, delta) {
-  const p = G_.payment; const g = p.g; G_.payment = null;
+  const p = G_.payment; if (p.done) { p.done(ok, delta); return; } const g = p.g; G_.payment = null;
   addMoney(g.total, g.name + ' – ' + g.nights + ' ' + (g.nights > 1 ? t('nights') : t('night')));
   if (delta) { addMoney(delta, t('change')); }
   if (!ok) g.notes.push('change');
@@ -2972,7 +2981,7 @@ function leaveToPlane(n, fromCounter) {
   walkTo(n, pts, () => {
     if (!fromCounter) return;
     removeNPC(n); if (G_.guestNPC === n) G_.guestNPC = null;
-    const p = PLANES.find(pp => pp.g === n.g); if (p) { setTimeout(() => { if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); p.rpm = 0.4; p.state = null; setTimeout(() => departPlane(p), 2500); }, 1500); }
+    const p = PLANES.find(pp => pp.g === n.g); if (p) { setTimeout(() => { if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); p.rpm = 0.4; setTimeout(() => departPlane(p), 2500); }, 1500); }
   });
 }
 function startCheckout(n) {
@@ -3150,7 +3159,7 @@ const UPG = [
 ];
 const LIC = [
   { id: 'room2', p: 25000, n: () => T2('Beherbergung II – zweites Gästezimmer', 'Lodging II – second guest room') },
-  { id: 'fuel', p: 40000, n: () => T2('Tanklizenz AVGAS', 'Fuel licence AVGAS') },
+  { id: 'fuel', p: 2800, live: true, n: () => T2('Tanklizenz AVGAS', 'Fuel licence AVGAS'), d: () => T2('Schaltet die Zapfsäule frei: Durchreisende Piloten landen zum Tanken. Erste 200 L inklusive.', 'Unlocks the pump: passing pilots land to refuel. First 200 L included.') },
   { id: 'cessna', p: 120000, n: () => T2('Cessna-Reparatur (Hangar)', 'Cessna repair (hangar)') },
   { id: 'house2', p: 250000, n: () => T2('Gästehaus-Anbau', 'Guest house extension') },
 ];
@@ -3176,8 +3185,9 @@ function hitNPC(n) {
   if (n.hp <= 1) { arrestGameOver(); return; }
   say(n, t('hitHuman'), 3); notify(t('guestFled'), 'bad'); changeRep(-15);
   addReview(n.g, 1, [T2('Der Wirt hat mich mit einem Baseballschläger angegriffen!!!', 'The host attacked me with a baseball bat!!!')]);
+  if (n.fuel) { n.speed = 3.2; pilotLeaves(n); return; }
   n.g.fled = true; n.speed = 3.2; S.guest = null; S.booking = null; G_.keyNeeded = false; DYN.keys[0].visible = true;
-  const fromRoom = n.pos.x > 1; walkTo(n, (fromRoom ? [[2.0, -3], [0.2, -3]] : []).concat([[-3, -4.2], [-3, -6.8], [-3.2, -8.6], [-6.5, -14], [-7.6, -19.6]]), () => { removeNPC(n); const p = PLANES.find(pp => pp.g === n.g); if (p) { p.state = null; p.rpm = 0.5; if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); setTimeout(() => departPlane(p), 1200); } });
+  const fromRoom = n.pos.x > 1; walkTo(n, (fromRoom ? [[2.0, -3], [0.2, -3]] : []).concat([[-3, -4.2], [-3, -6.8], [-3.2, -8.6], [-6.5, -14], [-7.6, -19.6]]), () => { removeNPC(n); const p = PLANES.find(pp => pp.g === n.g); if (p) { p.rpm = 0.5; if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); setTimeout(() => departPlane(p), 1200); } });
   n.state = 'flee';
 }
 function arrestGameOver() {
@@ -3186,7 +3196,7 @@ function arrestGameOver() {
 }
 const BODY = [];
 function killMonster(n) {
-  AU.splat(); AU.scream(n.pos, 1.1, 1); G_.shake = 0.6;
+  n.g.dead = true; AU.splat(); AU.scream(n.pos, 1.1, 1); G_.shake = 0.6;
   const base = n.pos.clone(); const skin = n.h.skinMat; const dark = mat('#1a0a08', { flat: true }), flesh = mat('#6a1a14', { flat: true });
   const parts = [
     { g: () => { const g = new THREE.Group(); M(sph(0.13, 8, 6), skin, 0, 0, 0, g, 0, 0, 0, [1, 1.15, 1]); M(sph(0.035, 4, 3), mat('#000'), 0.05, 0.03, 0.11, g); M(sph(0.035, 4, 3), mat('#000'), -0.05, 0.03, 0.11, g); M(box(0.1, 0.03, 0.02), flesh, 0, -0.06, 0.11, g); return g; }, y: 1.5 },
@@ -3207,7 +3217,7 @@ function killMonster(n) {
   if (S.booking && S.booking.g === n.g) S.booking = null;
   if (G_.deskGuest === n) hideDesk(); if (G_.guestNPC === n) G_.guestNPC = null;
   if (G_.payment && G_.payment.n === n) { G_.payment = null; $('#register').classList.add('hide'); if (G_.ui === 'register') G_.ui = null; }
-  if (G_.keyNeeded) { G_.keyNeeded = false; if (HELD.kind === 'key') setHeld(null); DYN.keys[0].visible = true; }
+  if (G_.keyNeeded && !n.fuel) { G_.keyNeeded = false; if (HELD.kind === 'key') setHeld(null); DYN.keys[0].visible = true; }
   const p = PLANES.find(pp => pp.g === n.g); if (p) { p.abandoned = true; }
   endHunt(true);
   notify(t('killedMonster'), 'good'); setObjectiveDirty();
@@ -3365,6 +3375,242 @@ function updateFigure(dt) {
 }
 
 /* =====================================================================
+   FUEL STATION (licence "fuel"): transit planes, pump, hose, payment
+   ===================================================================== */
+const FUEL_BUY = 1.15, FUEL_SELL = 1.95, FUEL_CAP = 800, FUEL_RATE = 9;
+const PUMP = V3(18.6, 0, -15.4), FUEL_SPOT = V3(14, 0, -20);
+const HOSE_LEN = 13;
+const FU = { job: null, plane: null, npc: null, pumping: false, attached: false, litres: 0, hum: null, tick: 0, dispT: 0, lastDisp: '' };
+function fuelState() { return S.fuel || (S.fuel = { stock: 0, order: 0, jobs: [], served: 0 }); }
+
+/* ---- models ---- */
+function fNozzle(par) { // origin = grip, spout points to +z
+  const g = G(0, 0, 0, par), red = mat('#b0281e', { flat: true }), met = mat('#a8a8a4', { flat: true });
+  M(rbox(0.05, 0.075, 0.2, 0.018), red, 0, 0.0, 0.02, g); M(rbox(0.042, 0.15, 0.05, 0.015), red, 0, -0.085, -0.06, g, 0.35);
+  M(cyl(0.02, 0.024, 0.09, 8), met, 0, 0.004, 0.15, g, Math.PI / 2); M(cyl(0.013, 0.015, 0.2, 8), met, 0, -0.022, 0.27, g, Math.PI / 2 + 0.28);
+  M(box(0.012, 0.012, 0.14), MAT.dark, 0, -0.075, 0.03, g, -0.25); M(box(0.014, 0.075, 0.012), MAT.dark, 0, -0.055, 0.1, g); // lever + guard
+  M(cyl(0.022, 0.022, 0.07, 8), MAT.dark, 0, -0.17, -0.09, g, 0.35); return g;
+}
+function buildPump() {
+  const g = DYN.pump = G(PUMP.x, 0, PUMP.z, scene, Math.PI - 0.6);
+  const red = mat('#a83026', { map: TX.paintMetal }), cream = mat('#d8cfb4', { map: TX.paintMetal }), chrome = mat('#b8b8b4', { flat: true });
+  M(rbox(1.5, 0.16, 1.0, 0.05), mat('#8a877e', { flat: true }), 0, 0.08, 0, g); // island
+  for (const s of [-1, 1]) { M(cyl(0.055, 0.055, 0.8, 8), mat('#c8a030', { flat: true }), s * 0.62, 0.5, 0.34, g); M(cyl(0.057, 0.057, 0.12, 8), MAT.dark, s * 0.62, 0.62, 0.34, g); M(sph(0.056, 8, 5), mat('#c8a030', { flat: true }), s * 0.62, 0.9, 0.34, g); }
+  M(rbox(0.62, 0.74, 0.44, 0.05), red, 0, 0.53, 0, g); M(rbox(0.66, 0.09, 0.48, 0.03), chrome, 0, 0.2, 0, g);
+  M(rbox(0.66, 0.68, 0.46, 0.07), cream, 0, 1.26, 0, g); M(rbox(0.68, 0.05, 0.48, 0.02), chrome, 0, 0.93, 0, g);
+  M(rbox(0.5, 0.1, 0.34, 0.04), red, 0, 1.64, 0, g);
+  // lit globe on top
+  const gl = textTex(['AVGAS', '100LL'], { w: 128, h: 128, bg: '#f4ecd0', fg: '#a02020', font: 'bold 34px Arial' });
+  M(cyl(0.05, 0.07, 0.08, 10), chrome, 0, 1.72, 0, g); DYN.pumpGlobe = M(cyl(0.2, 0.2, 0.12, 20), mat('#efe6c8', { flat: true }), 0, 1.95, 0, g, Math.PI / 2);
+  for (const s of [1, -1]) M(new THREE.CircleGeometry(0.175, 20), new THREE.MeshBasicMaterial({ map: gl }), 0, 1.95, s * 0.063, g, 0, s > 0 ? 0 : Math.PI);
+  // mechanical counter display, both sides
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; DYN.pumpCv = { cv, tx };
+  const dm = new THREE.MeshBasicMaterial({ map: tx });
+  for (const s of [1, -1]) { M(rbox(0.54, 0.38, 0.03, 0.02), MAT.dark, 0, 1.34, s * 0.228, g); M(new THREE.PlaneGeometry(0.48, 0.3), dm, 0, 1.35, s * 0.245, g, 0, s > 0 ? 0 : Math.PI); }
+  const pl = textTex(['Flugbenzin', '1,95 €/L'], { w: 256, h: 96, bg: '#d8cfb4', fg: '#2a2420', font: 'bold 34px Arial' }); M(new THREE.PlaneGeometry(0.34, 0.12), mat(0xffffff, { map: pl }), 0, 1.02, 0.234, g);
+  const ns = textTex(['RAUCHEN', 'VERBOTEN'], { w: 256, h: 128, bg: '#e8e0c8', fg: '#b02018', font: 'bold 44px Arial', border: '#b02018' }); M(new THREE.PlaneGeometry(0.3, 0.15), mat(0xffffff, { map: ns }), 0, 0.62, 0.224, g);
+  M(cyl(0.035, 0.035, 0.03, 10), chrome, 0.2, 0.8, 0.225, g, Math.PI / 2); // lock
+  // holster on the side + swivel for the hose
+  M(rbox(0.09, 0.26, 0.17, 0.02), MAT.dark, 0.35, 1.08, 0, g); M(cyl(0.035, 0.035, 0.1, 8), chrome, 0.36, 1.5, 0, g, 0, 0, Math.PI / 2);
+  DYN.pumpNoz = fNozzle(g); DYN.pumpNoz.position.set(0.425, 1.13, 0.0); DYN.pumpNoz.rotation.set(Math.PI / 2 - 0.25, 0, 0);
+  // fire extinguisher & bucket
+  const fe = G(-0.5, 0.16, -0.2, g); M(cyl(0.075, 0.075, 0.4, 10), mat('#b8201a', { flat: true }), 0, 0.22, 0, fe); M(sph(0.075, 10, 5), mat('#b8201a', { flat: true }), 0, 0.42, 0, fe); M(cyl(0.02, 0.025, 0.07, 6), MAT.dark, 0, 0.51, 0, fe); M(box(0.03, 0.02, 0.12), MAT.dark, 0, 0.55, 0.02, fe); M(cyl(0.012, 0.012, 0.3, 5), MAT.dark, 0.08, 0.34, 0.02, fe, 0, 0, 0.12);
+  const bk = G(0.55, 0.16, -0.28, g); M(cyl(0.13, 0.1, 0.22, 10), mat('#6a7078', { flat: true }), 0, 0.11, 0, bk); M(cyl(0.12, 0.12, 0.01, 10), mat('#1c2a30'), 0, 0.2, 0, bk); M(box(0.03, 0.4, 0.02), MAT.woodL, 0.03, 0.26, 0.02, bk, 0, 0, 0.35); M(box(0.2, 0.03, 0.03), MAT.dark, -0.05, 0.45, 0.02, bk, 0, 0, 0.35);
+  // "out of service" board while there is no licence
+  const oos = DYN.pumpOOS = G(0, 0, 0, g); const ot = textTex(['AUSSER', 'BETRIEB'], { w: 256, h: 160, bg: '#d8c8a0', fg: '#3a2418', font: 'bold 52px "Special Elite", serif' });
+  M(box(0.5, 0.32, 0.015), mat('#a08050', { flat: true }), 0, 1.33, 0.262, oos, 0, 0, 0.07); M(new THREE.PlaneGeometry(0.48, 0.3), mat(0xffffff, { map: ot }), 0, 1.33, 0.272, oos, 0, 0, 0.07);
+  const col = 0.55; addCol(PUMP.x - col, PUMP.z - col, PUMP.x + col, PUMP.z + col);
+  const hb = hitBox(0.1, 1.1, 0, 1.0, 1.7, 0.75, I(pumpLabel, pumpAct), g); hb.userData.target = g;
+  // hose
+  DYN.hose = new THREE.Mesh(new THREE.BufferGeometry(), mat('#161616', { flat: true })); DYN.hose.frustumCulled = false; scene.add(DYN.hose);
+  DYN.plugNoz = fNozzle(scene); DYN.plugNoz.visible = false;
+  DYN.fuelCol = addCol(13.4, -24.8, 14.6, -17.9); DYN.fuelCol.on = false;
+  // painted parking spot
+  const spot = canvasTex(256, 256, c => { c.clearRect(0, 0, 256, 256); c.strokeStyle = '#d8b030'; c.lineWidth = 7; c.setLineDash([26, 14]); c.strokeRect(10, 10, 236, 236); c.setLineDash([]); c.fillStyle = '#d8b030'; c.font = 'bold 52px Arial'; c.textAlign = 'center'; c.fillText('AVGAS', 128, 236); });
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshLambertMaterial({ map: spot, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 })); sm.rotation.set(-Math.PI / 2, 0, Math.PI); sm.position.set(FUEL_SPOT.x, 0.045, FUEL_SPOT.z); scene.add(sm);
+  drawPump(); updateHose(true); refreshPump();
+}
+function refreshPump() { if (!DYN.pump) return; const on = !!S.upg.fuel; DYN.pumpOOS.visible = !on; }
+function drawPump() {
+  const eur = FU.litres * FUEL_SELL, key = FU.litres.toFixed(1); if (key === FU.lastDisp) return; FU.lastDisp = key;
+  const { cv, tx } = DYN.pumpCv, c = cv.getContext('2d'); c.fillStyle = '#14120e'; c.fillRect(0, 0, 256, 160);
+  const row = (y, s, u) => { const w = 34; for (let i = 0; i < s.length; i++) { const x = 10 + i * w; c.fillStyle = '#ece4cc'; c.fillRect(x, y, w - 4, 56); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x, y, w - 4, 8); c.fillRect(x, y + 48, w - 4, 8); c.fillStyle = '#181410'; c.font = 'bold 46px "Courier New", monospace'; c.textAlign = 'center'; c.fillText(s[i], x + w / 2 - 2, y + 44); } c.fillStyle = '#e8c860'; c.font = 'bold 30px Arial'; c.textAlign = 'right'; c.fillText(u, 250, y + 42); };
+  row(14, eur.toFixed(2).replace('.', ',').padStart(6, '0'), '€'); row(88, FU.litres.toFixed(1).replace('.', ',').padStart(6, '0'), 'L'); tx.needsUpdate = true;
+}
+const _ha = V3(), _hb = V3(), _hq = new THREE.Quaternion();
+function updateHose(force) {
+  const held = HELD.kind === 'nozzle'; if (!held && !FU.attached && !force && !FU.hoseDirty) return;
+  FU.hoseDirty = held || FU.attached;
+  DYN.pump.updateMatrixWorld(); _ha.set(0.41, 1.5, 0); DYN.pump.localToWorld(_ha);
+  let sag;
+  if (held) { _hb.set(0.2, -0.5, -0.45).applyQuaternion(camera.quaternion).add(camera.position); }
+  else if (FU.attached) { _hb.set(0, -0.2, -0.1); DYN.plugNoz.updateMatrixWorld(); DYN.plugNoz.localToWorld(_hb); }
+  else { _hb.set(0.425, 1.02, 0.17); DYN.pump.localToWorld(_hb); }
+  const out = V3(0.75, 0, 0).applyQuaternion(DYN.pump.quaternion); const pts = [_ha.clone(), _ha.clone().addScaledVector(out, 0.25)];
+  if (held || FU.attached) { for (let i = 1; i < 6; i++) { const k = i / 6, q = _ha.clone().lerp(_hb, k); q.addScaledVector(out, 0.5 * (1 - k)); q.y = Math.max(0.05, lerp(_ha.y, _hb.y, k) - Math.sin(k * Math.PI) * 1.5); pts.push(q); } }
+  else { const m = _ha.clone().addScaledVector(out, 0.45); m.y = 0.45; pts.push(m); }
+  pts.push(_hb.clone());
+  DYN.hose.geometry.dispose(); DYN.hose.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 26, 0.021, 5, false);
+}
+
+/* ---- sound ---- */
+function pumpHum(on) {
+  const C = AU.ctx; if (!C) return;
+  if (!on) { const h = FU.hum; FU.hum = null; if (h) { h.g.gain.setTargetAtTime(0, C.currentTime, 0.09); setTimeout(() => h.src.forEach(o => { try { o.stop(); } catch (e) { } }), 700); AU.noiseHit({ dur: 0.08, f: 260, q: 2, gain: 0.35, wet: 0.1, small: true }); } return; }
+  if (FU.hum) return;
+  const g = C.createGain(); g.gain.value = 0; g.connect(AU.master); const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.connect(g);
+  const o1 = C.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 49; const o2 = C.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 98.7; const og = C.createGain(); og.gain.value = 0.28; o1.connect(og); o2.connect(og); og.connect(lp);
+  const n = AU.src(AU.noise, true), bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 760; bp.Q.value = 1.1; const ng = C.createGain(); ng.gain.value = 0.3; n.connect(bp); bp.connect(ng); ng.connect(g);
+  const lfo = C.createOscillator(); lfo.frequency.value = 7; const lg = C.createGain(); lg.gain.value = 170; lfo.connect(lg); lg.connect(bp.frequency);
+  [o1, o2, n, lfo].forEach(x => x.start()); g.gain.setTargetAtTime(0.32, C.currentTime, 0.12); FU.hum = { g, src: [o1, o2, n, lfo] };
+  AU.noiseHit({ dur: 0.06, f: 900, q: 3, gain: 0.3, wet: 0.1, small: true });
+}
+
+/* ---- daily jobs ---- */
+function generateFuelJobs(from) {
+  const F = fuelState(); F.jobs = []; if (!S.upg.fuel) return;
+  let n = 1 + (chance(0.5) ? 1 : 0) + (S.rep > 55 ? 1 : 0) + (S.rep > 80 ? 1 : 0); let tm = Math.max(from, 8 * 60 + 30) + irand(10, 50);
+  while (n-- > 0 && tm < 18 * 60 + 30) {
+    const r = Math.random(), kind = F.served >= 2 && r < 0.2 ? 'hostile' : r > 0.8 ? 'friendly' : 'human';
+    const g = genGuest(kind, kind === 'hostile' ? { tells: ['noShadow'], monLook: false } : {}); g.jacket = g.jacket || pick(JACKETS);
+    F.jobs.push({ g, at: Math.round(tm / 5) * 5, want: irand(8, 30) * 5, full: chance(0.3) }); tm += irand(130, 230);
+  }
+}
+function fuelMorning() { const F = fuelState(); if (F.order) { F.stock = Math.min(FUEL_CAP, F.stock + F.order); const o = F.order; F.order = 0; setTimeout(() => notify(T2(`Tankwagen war da: +${o} L AVGAS`, `Fuel truck delivered: +${o} L AVGAS`), 'good'), 2500); } resetFuel(); generateFuelJobs(S.time); }
+function orderFuel(l) {
+  const F = fuelState(), c = Math.round(l * FUEL_BUY); if (F.stock + F.order + l > FUEL_CAP) { notify(T2('So viel passt nicht in den Tank.', 'That won\'t fit in the tank.'), 'bad'); return; }
+  if (S.money < c) { notify(t('lowMoney'), 'bad'); return; } addMoney(-c, 'AeroTank: ' + l + ' L AVGAS'); F.order += l; AU.beep();
+}
+function buyLicence(id) {
+  const u = LIC.find(x => x.id === id); if (!u || !u.live || S.upg[id]) return; if (S.money < u.p) { notify(t('lowMoney'), 'bad'); return; }
+  addMoney(-u.p, 'AeroBuild: ' + u.n()); S.upg[id] = true; AU.ding(); notify(t('bought') + ': ' + u.n(), 'good');
+  if (id === 'fuel') { fuelState().stock = 200; generateFuelJobs(S.time + 30); refreshPump(); if (G_.ui === 'pc') renderDesktop(); setTimeout(() => notify(T2('Zapfsäule freigeschaltet – hinterm Haus, neben dem Hangar.', 'Pump unlocked – behind the house, next to the hangar.')), 1500); }
+  setObjectiveDirty();
+}
+
+/* ---- traffic ---- */
+function planeMoving(except) { return PLANES.some(p => p !== except && p.mode !== 'over' && p.state !== 'parked' && p.state !== 'hold'); }
+const FUEL_IN = LAND_PATH.slice(0, 8).concat([[-6, 0, -38, 4], [-1, 0, -32.5, 4], [9.5, 0, -32, 3.5], [13.6, 0, -28.5, 3], [14, 0, -20, 0]]);
+const FUEL_OUT = [[14, 0, -20, 2], [13, 0, -30, 3.5], [8, 0, -32.5, 4], [-2, 0, -33, 4], [-6, 0, -38, 4]].concat(TO_PATH.slice(1));
+function startFuelArrival(job) {
+  const g = job.g; const p = spawnPlane(g, 'land'); p.path = FUEL_IN.map(a => ({ x: a[0], y: a[1], z: a[2], v: a[3] })); p.fuel = true;
+  Object.assign(FU, { job, plane: p, npc: null, litres: 0, attached: false, pumping: false }); drawPump(); job.st = 'land'; job.spill = 0;
+  notify(T2('Funk: ', 'Radio: ') + g.plane.reg + T2(' kommt zum Tanken rein.', ' inbound for fuel.')); AU.beep(); setObjectiveDirty();
+  // filler cap on the fuselage
+  const cap = p.cap = G(0.5, 1.42, -1.25, p.m.root, Math.PI / 2); M(cyl(0.1, 0.1, 0.03, 14), mat('#c83020', { flat: true }), 0, 0, 0, cap, Math.PI / 2); p.capLid = M(cyl(0.065, 0.075, 0.05, 10), mat('#b8b8b4', { flat: true }), 0, 0, 0.03, cap, Math.PI / 2); M(cyl(0.055, 0.055, 0.035, 10), MAT.dark, 0, 0, 0.005, cap, Math.PI / 2);
+  const ct = textTex(['AVGAS'], { w: 128, h: 40, bg: null, fg: '#a01810', font: 'bold 32px Arial' }); M(new THREE.PlaneGeometry(0.22, 0.07), new THREE.MeshBasicMaterial({ map: ct, transparent: true }), 0, 0.15, 0.02, cap);
+  const hb = p.capHb = new THREE.Mesh(box(0.75, 0.75, 0.6), invisMat); hb.position.set(0, 0, 0.15); cap.add(hb); DYNHIT.push(hb); hb.userData.inter = I(capLabel, capAct); hb.userData.target = cap;
+  p.onPark = () => { p.rpm = 0.3; setTimeout(() => { if (p.engine) { p.engine.stop(); p.engine = null; } p.rpm = 0; }, 900); setTimeout(() => { if (FU.plane === p) pilotOut(p); }, 2600); };
+}
+function pilotOut(p) {
+  const job = FU.job, g = job.g; p.m.door.rotation.y = -1.2; setTimeout(() => p.m.door.rotation.y = 0, 2500);
+  DYN.fuelCol.on = true; if (PL.pos.x > 13 && PL.pos.x < 15 && PL.pos.z > -25.2 && PL.pos.z < -17.5) PL.pos.x = 15.2;
+  const n = spawnNPC(g, V3(15.3, 0, -19.9), 0); n.fuel = true; n.state = 'fuel'; FU.npc = n;
+  walkTo(n, [[15.6, -17.4], [15.9, -16.2]], () => { n.state = 'fuel'; n.faceYaw = Math.PI * 0.75; job.st = 'wait'; job.t0 = S.time; n.talking = 2; say(n, orderText(job), 5); setObjectiveDirty(); });
+}
+function orderText(job) {
+  if (job.g.kind === 'hostile') return T2(`${job.want} Liter. Sie ist… so durstig. Wir sind beide durstig.`, `${job.want} litres. She is… so thirsty. We are both thirsty.`);
+  if (job.full) return job.g.kind === 'friendly' ? T2('Einmal volltanken! Unterm Flügel klebt Harz, nicht wundern.', 'Fill her up! Don\'t mind the resin under the wing.') : T2('Einmal volltanken, bitte!', 'Fill her up, please!');
+  return pick([T2(`${job.want} Liter AVGAS, bitte.`, `${job.want} litres of AVGAS, please.`), T2(`Hallo! ${job.want} Liter, und nicht mehr, ich zähl mit.`, `Hi! ${job.want} litres, not more, I'm counting.`)]);
+}
+
+/* ---- interaction ---- */
+function pumpLabel() { if (!S.upg.fuel) return '🔒'; if (HELD.kind === 'nozzle') return 'E'; if (FU.attached) return null; return FU.job && FU.job.st === 'wait' ? 'E' : null; }
+function pumpAct() {
+  if (!S.upg.fuel) { notify(T2('Dafür brauchst du die Tanklizenz (PC → AeroBuild → Lizenzen).', 'You need the fuel licence (PC → AeroBuild → Licences).')); return; }
+  if (HELD.kind === 'nozzle') { stowNozzle(); return; }
+  if (HELD.kind) { notify(t('handsFull'), 'bad'); return; }
+  if (fuelState().stock < 1) { notify(T2('Der Tank ist leer! Am PC AVGAS bestellen.', 'The tank is empty! Order AVGAS on the PC.'), 'bad'); }
+  setHeld('nozzle'); DYN.pumpNoz.visible = false; AU.clang(PUMP); AU.pickup(); setObjectiveDirty();
+}
+function stowNozzle(snap) {
+  if (HELD.kind === 'nozzle') setHeld(null); DYN.pumpNoz.visible = true; FU.hoseDirty = true; AU.clang(PUMP); if (snap) notify(T2('Der Schlauch reicht nicht weiter.', 'The hose won\'t reach any further.')); setObjectiveDirty();
+}
+function capLabel() { if (!FU.job || !['wait'].includes(FU.job.st)) return null; if (FU.attached) return 'E'; return HELD.kind === 'nozzle' ? 'E' : null; }
+function capAct() {
+  const p = FU.plane;
+  if (FU.attached) { stopPumping(); FU.attached = false; DYN.plugNoz.visible = false; p.capLid.visible = true; setHeld('nozzle'); AU.pickup(); setObjectiveDirty(); return; }
+  if (HELD.kind !== 'nozzle') return;
+  setHeld(null); FU.attached = true; p.capLid.visible = false; const q = DYN.plugNoz; q.visible = true; q.position.set(p.pos.x + 0.86, 1.52, p.pos.z - 1.25); q.rotation.set(0, -Math.PI / 2, 0); AU.clang(q.position); FU.pumping = true; FU.overT = 0; pumpHum(true); setObjectiveDirty();
+}
+function stopPumping() { if (FU.pumping) { FU.pumping = false; pumpHum(false); } }
+function fuelPilotLabel() { return FU.job && FU.job.st === 'wait' && !FU.npc?.walking ? 'E' : null; }
+function fuelPilotAct(n) {
+  const job = FU.job; if (!job) return; n.talking = 2;
+  if (FU.litres < 0.5) { say(n, orderText(job), 5); return; }
+  if (FU.attached || HELD.kind === 'nozzle') { say(n, T2('Erst den Schlauch zurück an die Säule, bitte.', 'Hose back on the pump first, please.')); return; }
+  const empty = fuelState().stock < 1;
+  if (FU.litres < job.want - 3 && !empty) { say(n, job.full ? T2('Da geht noch was rein. Voll, hab ich gesagt!', 'There\'s room left. Full, I said!') : T2(`Da fehlt noch was. ${job.want} Liter waren ausgemacht.`, `That's not enough. We said ${job.want} litres.`)); return; }
+  if (job.g.kind === 'hostile') { job.st = 'attack'; say(n, T2('Bezahlen? Ja… Sie sind die Bezahlung.', 'Pay? Yes… you are the payment.'), 3); setObjectiveDirty(); setTimeout(() => { if (NPCS.includes(n) && !G_.hunt && FU.job === job) startHunterFromNPC(n); }, 1500); return; }
+  const billed = Math.min(FU.litres, job.want + 0.0), due = Math.max(1, Math.round(billed * FUEL_SELL)); job.st = 'pay'; job.empty = empty && FU.litres < job.want - 3;
+  G_.payment = { g: job.g, n, due, cash: job.g.payCash, given: job.g.payCash ? cashGiven(due) : 0, done: (ok, delta) => fuelPaid(n, due, ok, delta) };
+  say(n, job.g.payCash ? t('payCash') : t('payCard')); openRegister();
+}
+function fuelPaid(n, due, ok, delta) {
+  const job = FU.job, F = fuelState(); G_.payment = null; addMoney(due, 'AVGAS ' + job.g.plane.reg + ' – ' + FU.litres.toFixed(0) + ' L'); if (delta) addMoney(delta, t('change')); AU.ding();
+  const over = FU.litres - job.want, quick = S.time - job.t0 < 75; F.served++; S.stats.fueled = (S.stats.fueled || 0) + 1;
+  let tip = 0; if (ok && !job.empty && !job.spill && Math.abs(over) <= 1.5) tip = Math.round((quick ? 8 : 4) + due * 0.06) * (job.g.kind === 'friendly' ? 2 : 1);
+  if (tip) { addMoney(tip, T2('Trinkgeld ', 'Tip ') + job.g.name); notify(T2('Trinkgeld: ', 'Tip: ') + fmtMoney(tip), 'good'); }
+  changeRep(job.empty ? -3 : !ok ? -1 : over > 5 || job.spill ? -1 : 2);
+  say(n, job.empty ? T2('Mehr habt ihr nicht?! Na toll.', 'That\'s all you have?! Great.') : over > 5 || job.spill ? T2('Den Rest zahl ich aber nicht. Das war zu viel!', 'I\'m not paying for the extra. That was too much!') : tip ? T2('Punktlandung! Stimmt so, der Rest ist für Sie.', 'Spot on! Keep the change.') : T2('Danke, guten Flug mir!', 'Thanks, safe travels to me!'));
+  pilotLeaves(n);
+}
+function pilotLeaves(n) {
+  const job = FU.job, p = FU.plane; if (!job || job.st === 'leave') return; job.st = 'leave'; setObjectiveDirty();
+  if (FU.attached) { stopPumping(); FU.attached = false; DYN.plugNoz.visible = false; p.capLid.visible = true; stowNozzle(); } else if (HELD.kind === 'nozzle') stowNozzle();
+  walkTo(n, [[15.6, -17.4], [15.3, -19.9]], () => { removeNPC(n); if (FU.npc === n) FU.npc = null; boardAndGo(p); });
+}
+function boardAndGo(p) {
+  setTimeout(() => { if (!PLANES.includes(p)) return; if (!p.engine && AU.ctx) p.engine = AU.engine('plane'); p.rpm = 0.4; p.out = FUEL_OUT; p.io = 4; departPlane(p); }, 1200);
+}
+function clearFuelJob() { const p = FU.plane; if (p && p.capHb) { const i = DYNHIT.indexOf(p.capHb); if (i >= 0) DYNHIT.splice(i, 1); p.capHb = null; } stopPumping(); if (HELD.kind === 'nozzle') setHeld(null); FU.attached = false; FU.job = null; FU.npc = null; FU.plane = null; if (DYN.pump) { DYN.plugNoz.visible = false; DYN.pumpNoz.visible = true; FU.hoseDirty = true; } $('#fuelHud').classList.add('hide'); setObjectiveDirty(); }
+function resetFuel() { clearFuelJob(); FU.litres = 0; if (DYN.fuelCol) DYN.fuelCol.on = false; if (DYN.pumpCv) drawPump(); refreshPump(); }
+function updateFuel(dt) {
+  if (!DYN.pump) return; const F = fuelState(), job = FU.job;
+  updateHose();
+  if (HELD.kind === 'nozzle' && Math.hypot(PL.pos.x - PUMP.x, PL.pos.z - PUMP.z) > HOSE_LEN) stowNozzle(true);
+  if (!job) {
+    const j = F.jobs[0]; if (!S.upg.fuel || !j || S.time < j.at || G_.hunt) return;
+    if (PLANES.some(p => p.fuel) || planeMoving() || (S.booking && !S.booking.spawned && S.time > S.booking.arrival - 120)) return;
+    if (S.time > 19 * 60 + 15) { F.jobs = []; return; }
+    F.jobs.shift(); startFuelArrival(j); return;
+  }
+  const p = FU.plane;
+  if (FU.pumping) {
+    const room = job.full ? job.want : Infinity; let q = Math.min(FUEL_RATE * dt * (FU.litres > job.want - 6 ? 0.55 : 1), F.stock, room - FU.litres); q = Math.max(0, q); FU.litres += q; F.stock -= q;
+    FU.tick += q; if (FU.tick >= 1) { FU.tick -= 1; AU.noiseHit({ dur: 0.018, f: 2600, q: 4, gain: 0.07, wet: 0.05, small: true }); }
+    if (job.full && FU.litres >= room - 0.01) { stopPumping(); AU.click(); notify(T2('Klack – der Tank ist voll.', 'Clunk – the tank is full.'), 'good'); setObjectiveDirty(); }
+    else if (F.stock <= 0.01) { F.stock = 0; stopPumping(); notify(T2('Dein AVGAS-Vorrat ist leer!', 'You\'re out of AVGAS!'), 'bad'); setObjectiveDirty(); }
+    else if (!job.full && FU.litres > job.want + 5 && !job.spill) { job.spill = 1; if (FU.npc) say(FU.npc, T2('Halt, halt! Das ist zu viel!', 'Stop, stop! That\'s too much!')); }
+    else if (FU.litres > job.want + 40) { stopPumping(); setObjectiveDirty(); }
+    // creepy moment: the thing beside you leans in while you pump
+    if (job.g.kind === 'hostile' && !job.whisper && FU.litres > job.want * 0.55) { job.whisper = 1; AU.whisper(FU.npc?.pos); G_.fear = Math.max(G_.fear, 0.5); if (FU.npc) { FU.npc.h.teeth.visible = true; FU.npc.h.eyes?.forEach(e => e.material = mat('#ff2a10', { basic: true })); } }
+  }
+  drawPump();
+  const hud = $('#fuelHud'), show = ['wait', 'pay'].includes(job.st) && (FU.litres > 0 || FU.attached) && !G_.ui && Math.hypot(PL.pos.x - p.pos.x, PL.pos.z - p.pos.z) < 16; hud.classList.toggle('hide', !show);
+  if (show) hud.innerHTML = `<b>${FU.litres.toFixed(1).replace('.', LANG === 'de' ? ',' : '.')}</b> L <small>/ ${job.full ? T2('voll', 'full') : job.want + ' L'}</small><br><b>${fmtMoney(Math.round(FU.litres * FUEL_SELL))}</b>`;
+  if (job.st === 'wait' && !G_.hunt && FU.litres === 0 && !FU.attached && S.time - job.t0 > 110) { if (job.g.kind !== 'hostile') { changeRep(-3); notify(T2('Der Pilot hatte keine Lust mehr zu warten.', 'The pilot got tired of waiting.'), 'bad'); } if (FU.npc) { say(FU.npc, job.g.kind === 'hostile' ? T2('…schlau. Sehr schlau.', '…clever. Very clever.') : T2('Dann tank ich eben woanders!', 'I\'ll refuel somewhere else then!')); pilotLeaves(FU.npc); } return; }
+  if (job.st === 'leave') { if (p && p.state !== 'parked' && p.state !== 'hold') DYN.fuelCol.on = false; if (!PLANES.includes(p)) resetFuel(); }
+  else if (FU.npc && !NPCS.includes(FU.npc) && job.st !== 'land') { // pilot dead: wreck stays until morning
+    if (job.g.dead) { const l = irand(120, 220); addMoney(l, T2('Handschuhfach ', 'Glovebox ') + job.g.plane.reg); notify(T2('Im Flugzeug lag Bargeld: ', 'Cash in the plane: ') + fmtMoney(l), 'good'); changeRep(2); }
+    clearFuelJob(); // the plane keeps the spot blocked
+  }
+}
+function fuelObjective() {
+  const j = FU.job; if (!j || j.st === 'leave' || j.st === 'attack') return null;
+  if (j.st === 'land') return { tx: T2('Ein Flugzeug kommt zum Tanken. Geh zur Zapfsäule neben dem Hangar.', 'A plane is coming in for fuel. Go to the pump next to the hangar.') };
+  const w = j.full ? T2('volltanken', 'fill up') : j.want + T2(' Liter tanken', ' litres');
+  const done = FU.litres >= j.want - 3 || (FU.litres > 0.5 && fuelState().stock < 1), back = HELD.kind !== 'nozzle' && !FU.attached;
+  return { tx: j.g.plane.reg + ': ' + w, list: [[T2('Zapfpistole nehmen', 'Take the nozzle'), !back || done], [T2('In den roten Tankstutzen am Rumpf stecken', 'Plug into the red filler on the fuselage'), FU.attached || done], [T2('Rechtzeitig stoppen (E)', 'Stop in time (E)'), done && !FU.pumping], [T2('Zapfpistole zurückhängen', 'Hang the nozzle back'), done && back], [T2('Beim Piloten abkassieren', 'Collect payment from the pilot'), false]] };
+}
+function fuelApp() {
+  const F = fuelState(); let h = `<div class="w95in"><b>${T2('Tankinhalt', 'Tank level')}:</b> ${Math.floor(F.stock)} / ${FUEL_CAP} L<div class="bar" style="margin-top:4px"><i style="width:${(F.stock / FUEL_CAP * 100).toFixed(1)}%"></i></div>${T2('Einkauf', 'Buy')} ${FUEL_BUY.toFixed(2)} €/L · ${T2('Verkauf', 'Sell')} ${FUEL_SELL.toFixed(2)} €/L${F.order ? `<br>${T2('Tankwagen kommt morgen früh', 'Fuel truck arrives tomorrow morning')}: <b>+${F.order} L</b>` : ''}</div><div style="margin:6px 0">`;
+  for (const l of [100, 250, 500]) h += `<button class="w95b" data-fuel="${l}" ${F.stock + F.order + l > FUEL_CAP ? 'disabled' : ''}>${l} L – ${fmtMoney(Math.round(l * FUEL_BUY))}</button> `;
+  h += `</div><div class="w95in"><b>${T2('Heute angemeldet', 'Announced today')}</b><br>${F.jobs.length ? F.jobs.map(j => `${T2('ca.', 'approx.')} ${fmtTime(j.at)} – ${j.g.plane.reg} (${j.g.plane.type}) – ${j.full ? T2('volltanken', 'full tank') : j.want + ' L'}`).join('<br>') : T2('Keine weiteren Flugzeuge.', 'No more planes.')}</div>`;
+  return h;
+}
+
+/* =====================================================================
    UI: HUD, dialog, desk, documents, register, take-menu
    ===================================================================== */
 function notify(txt, cls = '') {
@@ -3422,6 +3668,7 @@ function getObjective() {
   if (n && n.state === 'awaitKey') return { tx: t('obj.key') };
   if (n && n.state === 'counter') return { tx: t('obj.serve') };
   if (S.tut === 0) return { tx: t('obj.pc') };
+  const fo = fuelObjective(); if (fo) return fo;
   if (S.tut === 1 || (S.requests.length && !S.booking && !S.guest)) return { tx: t('obj.booking') };
   if (S.booking && !roomReady()) return { tx: t('obj.prep') + (S.tools.broom ? '' : '<br><span style="font-size:16px;color:#aaa">' + t('obj.tools') + '</span>'), list: prepList() };
   if (S.booking) return { tx: t('obj.wait', fmtTime(S.booking.arrival)) };
@@ -3580,10 +3827,10 @@ function openPC() {
 }
 function closePC() { $('#pc').classList.add('hide'); if (G_.ui === 'pc') G_.ui = null; AU.click(); }
 $('#pcOff').onclick = () => closePC();
-const APPS = [['skyrest', '🛬'], ['shop', '🛒'], ['build', '🏗'], ['bank', '💰'], ['notes', '📝']];
+const APPS = [['skyrest', '🛬'], ['shop', '🛒'], ['build', '🏗'], ['bank', '💰'], ['notes', '📝'], ['fuel', '⛽']];
 function renderDesktop() {
   const dt = $('#desktop');
-  dt.innerHTML = `<div class="icons">${APPS.map(a => `<div class="icon" data-app="${a[0]}"><div class="g">${a[1]}</div><span>${t('app.' + a[0])}</span></div>`).join('')}</div>
+  dt.innerHTML = `<div class="icons">${APPS.filter(a => a[0] !== 'fuel' || S.upg.fuel).map(a => `<div class="icon" data-app="${a[0]}"><div class="g">${a[1]}</div><span>${t('app.' + a[0])}</span></div>`).join('')}</div>
     <div class="taskbar"><button class="startb">⊞ Start</button><span id="tbApps"></span><span class="tclock" id="tclock">${fmtTime(S.time)}</span></div>`;
   dt.querySelectorAll('.icon').forEach(ic => ic.onclick = () => { AU.click(); openApp(ic.dataset.app); });
   for (const k in OS.wins) { dt.appendChild(OS.wins[k].el); renderApp(k); }
@@ -3635,7 +3882,9 @@ function renderApp(id) {
   } else if (id === 'build') {
     h += tabs(id, [t('upgrades'), t('licenses')]);
     if (w.tab === 0) UPG.forEach(u => { const own = S.upg[u.id], lock = u.req && !S.upg[u.req]; h += `<div class="card"><div class="i"><b>${u.n()}</b> – ${fmtMoney(u.p)}<br>${u.d()}</div><button class="w95b" data-upg="${u.id}" ${own || lock ? 'disabled' : ''}>${own ? t('owned') : lock ? t('locked') : t('buy')}</button></div>`; });
-    else LIC.forEach(u => { h += `<div class="card"><div class="i"><b>${u.n()}</b> – ${fmtMoney(u.p)}</div><button class="w95b" disabled>${t('soon')}</button></div>`; });
+    else LIC.forEach(u => { const own = S.upg[u.id]; h += `<div class="card"><div class="i"><b>${u.n()}</b> – ${fmtMoney(u.p)}${u.d ? '<br>' + u.d() : ''}</div><button class="w95b" ${u.live ? `data-lic="${u.id}"` : ''} ${!u.live || own ? 'disabled' : ''}>${own ? t('owned') : u.live ? t('buy') : t('soon')}</button></div>`; });
+  } else if (id === 'fuel') {
+    h += fuelApp();
   } else if (id === 'bank') {
     const pc = clamp(S.money / 1e6, 0, 1);
     h += `<div class="w95in"><b>${t('balance')}:</b> <span style="font-size:28px">${fmtMoney(S.money)}</span><br>${t('goal')}: 1.000.000 €<div class="bar" style="margin-top:4px"><i style="width:${(pc * 100).toFixed(2)}%"></i></div>${(pc * 100).toFixed(3)} %</div>`;
@@ -3656,6 +3905,8 @@ function renderApp(id) {
    Aber nur MIT grünem Stempel "REG. WALDWESEN" im Pass.
 10. Wenn doch eins im Haus ist: Schläger hinter der Theke.
     Danach aufräumen. Müllsäcke + Container draußen. Besen fürs Blut.
+11. Auch an der Zapfsäule: SCHATTEN prüfen, bevor du den Schlauch nimmst.
+    Wer keinen hat: Finger weg und warten, bis er abfliegt. Oder Schläger.
 
 Ein guter Gastgeber hält das Zimmer sauber. Ein lebender Gastgeber prüft die Papiere.`,
 `DAD'S NOTES – DO NOT THROW AWAY!
@@ -3680,6 +3931,8 @@ A good host keeps the room clean. A living host checks the papers.`)}</div>`;
   bd.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { AU.click(); acceptRequest(+b.dataset.acc); rerenderApps(); });
   bd.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { AU.click(); S.requests.splice(+b.dataset.dec, 1); rerenderApps(); });
   bd.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (orderItem(b.dataset.buy)) notify(t('bought') + ' → ' + t('pickupInfo').split('(')[0]); rerenderApps(); });
+  bd.querySelectorAll('[data-lic]').forEach(b => b.onclick = () => { buyLicence(b.dataset.lic); rerenderApps(); });
+  bd.querySelectorAll('[data-fuel]').forEach(b => b.onclick = () => { orderFuel(+b.dataset.fuel); rerenderApps(); });
   bd.querySelectorAll('[data-upg]').forEach(b => b.onclick = () => { buyUpgrade(b.dataset.upg); rerenderApps(); });
   bd.querySelectorAll('canvas[data-por]').forEach(c => { const k = c.dataset.por; const g = k === 'cur' ? (S.guest || S.booking?.g) : S.requests[+k]?.g; if (g) drawPortrait(c, lookParams(g)); });
 }
@@ -3793,7 +4046,7 @@ function resetWorldDynamic() {
 function applyState() {
   resetWorldDynamic(); spawnPlayerBody(); placeTruck(); refreshRoom(); spawnRoomDirt(S.room.dirt);
   if (S.guest && S.guest.inRoom) { const n = spawnNPC(S.guest, V3(3.8, 0, -1.5), Math.PI / 2); n.state = 'room'; G_.guestNPC = n; spawnPlane(S.guest, 'parked'); }
-  refreshHotbar(); setObjectiveDirty();
+  resetFuel(); refreshHotbar(); setObjectiveDirty();
 }
 function startNewGame() {
   S.truck = null; S.flags = {}; S.time = 7 * 60;
@@ -3851,7 +4104,7 @@ function sleepToMorning(forced) {
     if (PL.inTruck) exitTruck();
     PL.pos.set(4.6, 0, 3.6); PL.yaw = Math.PI / 2; PL.pitch = 0;
     for (const n of NPCS) { n.pose = 'stand'; n.pos.set(3.8, 0, -1.5); n.walking = false; n.path = []; }
-    generateRequests(); refreshRoom(); saveGame(); OS.booted = -1;
+    fuelMorning(); generateRequests(); refreshRoom(); saveGame(); OS.booted = -1;
     fade(0, 1200); G_.mode = 'play'; showHint(t('dayN', S.day) + ' – ' + fmtDate(gameDate(S.day)), 4); AU.bird(); setObjectiveDirty();
     if (S.day === 2) setTimeout(() => notify(T2('Tipp: Lies „Papas Notizen“ am PC.', 'Tip: read "Dad\'s Notes" on the PC.')), 4000);
   }, 1600);
@@ -3910,7 +4163,7 @@ function loop() {
     if (M2 === 'dialog') dlgTick(dt);
     updateSky(S.time);
     if (playing || M2 === 'dialog') updatePlayer(playing ? dt : 0);
-    updateNPCs(dt); updatePlanes(dt); updateDoors(dt); updateBody(dt); updatePuffs(dt); updateHunt(dt); updateFigure(dt); updateVM(dt); updateAim(); updateHUD(dt);
+    updateNPCs(dt); updatePlanes(dt); updateDoors(dt); updateBody(dt); updatePuffs(dt); updateHunt(dt); updateFuel(dt); updateFigure(dt); updateVM(dt); updateAim(); updateHUD(dt);
     updateFridges(dt); updateWaypoint(); updateStreetLight();
     if (CAT) { animCat(CAT, dt, G_.catExcited > 0 ? 1 : 0); G_.catExcited -= dt; }
     if (DYN.sock) { DYN.sock.rotation.y = 0.6 + Math.sin(simT * 0.3) * 0.3; DYN.sock.rotation.x = Math.sin(simT * 2.1) * 0.05; }
@@ -3938,12 +4191,12 @@ function loop() {
 function init() {
   renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = true;
-  buildWorld(); buildPost(); buildPreview(); resize(); buildVM(); buildTruck(); spawnPlayerBody(); refreshRoom(); spawnRoomDirt(S.room.dirt);
+  buildWorld(); buildPost(); buildPreview(); resize(); buildVM(); buildPump(); buildTruck(); spawnPlayerBody(); refreshRoom(); spawnRoomDirt(S.room.dirt);
   // late props tied to upgrades
   DYN.newRunway = M(planeUV(RUNWAY.x1 - RUNWAY.x0, RUNWAY.w, 8), mat(0x9a9a94, { map: TX.asphalt }), 0, 0.036, RUNWAY.z, scene, -Math.PI / 2); DYN.newRunway.visible = false;
   DYN.coffee = new THREE.Group(); scene.add(DYN.coffee); M(rbox(0.5, 1.7, 0.5, 0.03), mat('#7a2a22', { map: TX.paintMetal }), -0.6, 0.85, -5.6, DYN.coffee); M(box(0.4, 0.5, 0.02), mat('#e8d8a0', { e: '#806020', ei: 0.5 }), -0.6, 1.3, -5.34, DYN.coffee); DYN.coffee.visible = false; addCol(-0.85, -5.9, -0.35, -5.35);
   addEventListener('resize', resize);
-  window.NL = { PL, G_, DYN, NPCS, PLANES, camera, get S() { return S; }, set S(v) { S = v; }, genGuest, spawnNPC, spawnPlane, startArrival, startHunt, doJumpscare, killMonster, openPC, setPower, sleepToMorning, generateRequests, acceptRequest, refreshRoom, updateSky, V3, guestDisembark, openDesk, doCheckin, takeKey, giveKey, openRegister, startCheckout, dialog, makeHuman, scene, enterTruck, TRUCK, PREV, dumpBag, orderItem, collectOrders, trySleep, loadMorning, buyUpgrade, ringPhone, answerPhone, useShelf, takeItem, makeBed, placeTP, fillFridge, collectPart, BODY, DECALS, HELD, selectTool, setHeld, collideCircle, ROADPTS, COL, refreshCrates };
+  window.NL = { FU, updateFuel, updatePlanes, updateNPCs, leaveToPlane, rejectGuest, fuelObjective, paymentDone, closeRegister, hitNPC, sleepToMorning, fuelState, buyLicence, startFuelArrival, generateFuelJobs, pumpAct, capAct, fuelPilotAct, orderFuel, trySleepNow: () => sleepToMorning(false), PL, G_, DYN, NPCS, PLANES, camera, get S() { return S; }, set S(v) { S = v; }, genGuest, spawnNPC, spawnPlane, startArrival, startHunt, doJumpscare, killMonster, openPC, setPower, sleepToMorning, generateRequests, acceptRequest, refreshRoom, updateSky, V3, guestDisembark, openDesk, doCheckin, takeKey, giveKey, openRegister, startCheckout, dialog, makeHuman, scene, enterTruck, TRUCK, PREV, dumpBag, orderItem, collectOrders, trySleep, loadMorning, buyUpgrade, ringPhone, answerPhone, useShelf, takeItem, makeBed, placeTP, fillFridge, collectPart, BODY, DECALS, HELD, selectTool, setHeld, collideCircle, ROADPTS, COL, refreshCrates };
   applyLang(); $('#loading').classList.add('hide');
   if (!localStorage.getItem('nl_lang')) { G_.mode = 'lang'; showScreen('#langScreen'); } else toTitle();
   loop();
